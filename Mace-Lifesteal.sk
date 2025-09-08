@@ -1,0 +1,163 @@
+# File: lifesteal_with_maces.sk
+# Fully polished, all-in-one version
+# Requires SkBee for shapeless custom recipes
+
+############################
+# Lifesteal System
+############################
+
+on death of a player:
+    victim is a player
+    attacker is a player
+    if attacker is set:
+        # Add a heart to killer
+        add 2 to max health of attacker
+        send "&aYou stole a heart from %victim%!" to attacker
+
+        # Remove a heart from victim
+        remove 2 from max health of victim
+        send "&cYou lost a heart to %attacker%!" to victim
+
+        # Check for elimination
+        if max health of victim <= 0:
+            ban victim for 2 days due to "&cYou lost all your hearts!"
+            broadcast "&4%victim% has been eliminated for 2 days!"
+
+on join:
+    if max health of player <= 0:
+        set max health of player to 10
+        set health of player to 10
+        send "&cYou have returned from elimination with 5 hearts." to player
+
+
+############################
+# Dash Mace Ability (White)
+############################
+
+on right click:
+    if tool of player is a mace:
+        if name of tool of player is "&fDash Mace":
+            if {dashmace.cd.%player%} is true:
+                send "&cYour Dash Mace is on cooldown!" to player
+                cancel event
+            else:
+                # Dash forward
+                set {_vec} to direction of player
+                multiply {_vec} by 2.0
+                push player forward with {_vec}
+
+                # Particles & sound
+                play sound "entity.ender_dragon.flap" at player with volume 1 pitch 1
+                spawn 20 particle cloud at location of player offset by 0.5,0.5,0.5
+
+                # Cooldown
+                set {dashmace.cd.%player%} to true
+                wait 5 seconds
+                set {dashmace.cd.%player%} to false
+
+
+############################
+# TNT Mace Ability (Red)
+############################
+
+on right click:
+    if tool of player is a mace:
+        if name of tool of player is "&cTNT Mace":
+            if {tntmace.cd.%player%} is true:
+                send "&cYour TNT Mace is recharging!" to player
+                cancel event
+            else:
+                loop all players in radius 10 around player:
+                    if loop-player is not player:
+                        set {_dmg} to random integer between 10 and 14
+                        damage loop-player by {_dmg}
+                        push loop-player away from player at speed 1.5
+                        send "&4You were blasted by %player%'s TNT Mace!" to loop-player
+
+                # Explosion particles & sound
+                play sound "entity.generic.explode" at player with volume 1 pitch 1
+                spawn 40 particle explosion huge at location of player
+
+                # Cooldown
+                set {tntmace.cd.%player%} to true
+                wait 45 seconds
+                set {tntmace.cd.%player%} to false
+
+
+############################
+# Void Mace Ability (Purple)
+############################
+
+on damage of entity:
+    attacker is a player
+    victim is a player
+    if tool of attacker is a mace:
+        if name of tool of attacker is "&5Void Mace":
+            add 1 to {voidmace.hits.%attacker%}
+
+            if {voidmace.hits.%attacker%} >= 3:
+                set {voidmace.hits.%attacker%} to 0
+
+                # Pull nearby players
+                loop all players in radius 6 around victim:
+                    if loop-player is not attacker:
+                        set {_vec} to vector from loop-player to victim
+                        multiply {_vec} by -0.3
+                        push loop-player with {_vec}
+
+                # Particles
+                loop 30 times:
+                    spawn particle end_rod at location of victim offset (random float -1 to 1, random float 0 to 2, random float -1 to 1) with speed 0
+                    spawn particle portal at location of victim offset (random float -1 to 1, random float 0 to 2, random float -1 to 1) with speed 0
+
+                # Dragon roar
+                play sound "entity.ender_dragon.growl" at victim with volume 2 pitch 1
+                send "&5A void black hole was unleashed!" to attacker
+
+
+############################
+# Shapeless Crafting Recipes (SkBee)
+############################
+
+on script load:
+    # Dash Mace (White)
+    register new shapeless recipe for "&fDash Mace" using mace named "&fDash Mace":
+        ingredients:
+            feather
+            breeze rod
+            heavy core
+
+    # TNT Mace (Red)
+    register new shapeless recipe for "&cTNT Mace" using mace named "&cTNT Mace":
+        ingredients:
+            tnt
+            heavy core
+            breeze rod
+
+    # Void Mace (Purple)
+    register new shapeless recipe for "&5Void Mace" using mace named "&5Void Mace":
+        ingredients:
+            dragon_egg
+            heavy core
+            breeze rod
+
+
+############################
+# OP Command to Get Maces Individually
+############################
+
+command /mace <text>:
+    description: Gives a specific special mace to the player
+    permission: op
+    trigger:
+        if arg-1 is "Dash_mace":
+            give 1 of mace named "&fDash Mace" to player
+            send "&fYou received the Dash Mace!" to player
+        else if arg-1 is "TNT_mace":
+            give 1 of mace named "&cTNT Mace" to player
+            send "&cYou received the TNT Mace!" to player
+        else if arg-1 is "Void_mace":
+            give 1 of mace named "&5Void Mace" to player
+            send "&5You received the Void Mace!" to player
+        else:
+            send "&cInvalid mace! Options: Dash_mace / TNT_mace / Void_mace" to player

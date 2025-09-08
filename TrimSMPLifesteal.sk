@@ -1,0 +1,159 @@
+# =================================================
+# Trim SMP – Full Skript with 18 Trims + Lifesteal
+# =================================================
+
+# -------------------------------
+# Lifesteal Heart System
+# -------------------------------
+# Initialize player hearts on join
+on join:
+    if {hearts.%player%} is not set:
+        set {hearts.%player%} to 5
+        send "&aYou have &e5 hearts &awhen you join!"
+
+# When player dies
+on death of player:
+    set {_p} to victim
+    if {hearts.%_p%} <= 1:
+        ban {_p} for 2 days
+        send "&cYou have been banned for 2 days for losing all your hearts!" to {_p}
+        stop
+    subtract 1 from {hearts.%_p%}
+    send "&cYou lost 1 heart! Hearts left: %{hearts.%_p%}%." to {_p}
+
+# When a player kills another player
+on death of player:
+    if killer is set:
+        add 1 to {hearts.%killer%}
+        send "&aYou gained 1 heart! Hearts now: %{hearts.%killer%}%." to killer
+
+# Reset hearts after ban
+on join:
+    if {hearts.%player%} is not set:
+        set {hearts.%player%} to 5
+    if {hearts.%player%} <= 0:
+        set {hearts.%player%} to 10
+        send "&aYou have returned from elimination with &e10 hearts&a." to player
+
+# -------------------------------
+# Trim Inventory Limit
+# -------------------------------
+on pickup of item:
+    if event-item is diamond_sword:
+        if event-item has lore containing "Trim:":
+            set {_count} to 0
+            loop all items in player's inventory:
+                if loop-item is diamond_sword and loop-item has lore containing "Trim:":
+                    add 1 to {_count}
+            if player has dragon_egg:
+                if {_count} >= 2:
+                    cancel event
+                    send "&cYou can only hold 2 trimmed swords with a Dragon Egg in your inventory!" to player
+            else:
+                if {_count} >= 1:
+                    cancel event
+                    send "&cYou already have a trimmed sword in your inventory!" to player
+
+# -------------------------------
+# Apply Trim Command
+# -------------------------------
+command /applytrim <text>:
+    permission: op
+    trigger:
+        set {_trim} to arg-1
+        # Coast
+        if {_trim} is "coast" and player has paper named "&fCoast Trim":
+            give player diamond_sword named "&fDiamond Sword &7(Coast Trim)" with lore "Trim: coast"
+            send "&aApplied Coast Trim!"
+        # Dune
+        else if {_trim} is "dune" and player has paper named "&fDune Trim":
+            give player diamond_sword named "&fDiamond Sword &7(Dune Trim)" with lore "Trim: dune"
+            send "&aApplied Dune Trim!"
+        # Eye
+        else if {_trim} is "eye" and player has paper named "&fEye Trim":
+            give player diamond_sword named "&fDiamond Sword &7(Eye Trim)" with lore "Trim: eye"
+            send "&aApplied Eye Trim!"
+        # Host
+        else if {_trim} is "host" and player has paper named "&fHost Trim":
+            give player diamond_sword named "&fDiamond Sword &7(Host Trim)" with lore "Trim: host"
+            send "&aApplied Host Trim!"
+        # Raiser
+        else if {_trim} is "raiser" and player has paper named "&fRaiser Trim":
+            give player diamond_sword named "&fDiamond Sword &7(Raiser Trim)" with lore "Trim: raiser"
+            send "&aApplied Raiser Trim!"
+        # Rib
+        else if {_trim} is "rib" and player has paper named "&fRib Trim":
+            give player diamond_sword named "&fDiamond Sword &7(Rib Trim)" with lore "Trim: rib"
+            send "&aApplied Rib Trim!"
+        # Sentry
+        else if {_trim} is "sentry" and player has paper named "&fSentry Trim":
+            give player diamond_sword named "&fDiamond Sword &7(Sentry Trim)" with lore "Trim: sentry"
+            send "&aApplied Sentry Trim!"
+        # Shaper
+        else if {_trim} is "shaper" and player has paper named "&fShaper Trim":
+            give player diamond_sword named "&fDiamond Sword &7(Shaper Trim)" with lore "Trim: shaper"
+            send "&aApplied Shaper Trim!"
+        # Silence
+        else if {_trim} is "silence" and player has paper named "&fSilence Trim":
+            give player diamond_sword named "&fDiamond Sword &7(Silence Trim)" with lore "Trim: silence"
+            send "&aApplied Silence Trim!"
+        # Snout
+        else if {_trim} is "snout" and player has paper named "&fSnout Trim":
+            give player diamond_sword named "&fDiamond Sword &7(Snout Trim)" with lore "Trim: snout"
+            send "&aApplied Snout Trim!"
+        # Spire
+        else if {_trim} is "spire" and player has paper named "&fSpire Trim":
+            give player diamond_sword named "&fDiamond Sword &7(Spire Trim)" with lore "Trim: spire"
+            send "&aApplied Spire Trim!"
+        # Tide
+        else if {_trim} is "tide" and player has paper named "&fTide Trim":
+            give player diamond_sword named "&fDiamond Sword &7(Tide Trim)" with lore "Trim: tide"
+            send "&aApplied Tide Trim!"
+        # Vex
+        else if {_trim} is "vex" and player has paper named "&fVex Trim":
+            give player diamond_sword named "&fDiamond Sword &7(Vex Trim)" with lore "Trim: vex"
+            send "&aApplied Vex Trim!"
+        # Ward
+        else if {_trim} is "ward" and player has paper named "&fWard Trim":
+            give player diamond_sword named "&fDiamond Sword &7(Ward Trim)" with lore "Trim: ward"
+            send "&aApplied Ward Trim!"
+        # Wayfinder
+        else if {_trim} is "wayfinder" and player has paper named "&fWayfinder Trim":
+            give player diamond_sword named "&fDiamond Sword &7(Wayfinder Trim)" with lore "Trim: wayfinder"
+            send "&aApplied Wayfinder Trim!"
+        # Wild
+        else if {_trim} is "wild" and player has paper named "&fWild Trim":
+            give player diamond_sword named "&fDiamond Sword &7(Wild Trim)" with lore "Trim: wild"
+            send "&aApplied Wild Trim!"
+        # Flow
+        else if {_trim} is "flow" and player has paper named "&fFlow Trim":
+            give player diamond_sword named "&fDiamond Sword &7(Flow Trim)" with lore "Trim: flow"
+            send "&aApplied Flow Trim!"
+        # Bolt
+        else if {_trim} is "bolt" and player has paper named "&fBolt Trim":
+            give player diamond_sword named "&fDiamond Sword &7(Bolt Trim)" with lore "Trim: bolt"
+            send "&aApplied Bolt Trim!"
+        else:
+            send "&cYou don’t have the required trim in your inventory!"
+
+# -------------------------------
+# Cooldown Dial Command
+# -------------------------------
+command /give <player> <text>:
+    permission: op
+    trigger:
+        if arg-2 is "CooldownDial":
+            give arg-1 clock named "&eCooldown Dial" with lore "Halves all trim cooldowns while in your inventory"
+            send "&aYou gave &eCooldown Dial &ato &e%arg-1%&a!"
+
+# -------------------------------
+# Halve trim cooldowns if player has Cooldown Dial
+# -------------------------------
+every 1 second:
+    loop all players:
+        if loop-player has clock named "&eCooldown Dial":
+            loop all {cooldown::*.%loop-player%}:
+                set {_key} to loop-index
+                set {_time} to loop-value
+                if {_time} > now:
+                    set {cooldown.%{_key}% .%loop-player%} to now + (({_time} - now)/2)
